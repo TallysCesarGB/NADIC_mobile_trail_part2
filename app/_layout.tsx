@@ -1,7 +1,44 @@
 import { Tabs } from "expo-router";
+import { createContext, useContext, useState } from "react";
 import { Text, View } from "react-native";
-import Svg, { Circle, Path } from "react-native-svg";
+import Svg, { Path } from "react-native-svg";
 import { colors } from "../uti-theme";
+
+// ─── Types ───────────────────────────────────────────────────────────────────
+
+export type CartItem = {
+  id: number;
+  name: string;
+  price: string;
+  priceNum: number;
+  qty: number;
+};
+
+export type FavoriteItem = {
+  id: number;
+  name: string;
+  price: string;
+  category: string;
+};
+
+// ─── Context ─────────────────────────────────────────────────────────────────
+
+type StoreCtx = {
+  cartItems: CartItem[];
+  addToCart: (item: Omit<CartItem, "qty">) => void;
+  updateQty: (id: number, delta: number) => void;
+  isInCart: (id: number) => boolean;
+  cartCount: number;
+
+  favorites: FavoriteItem[];
+  toggleFavorite: (item: FavoriteItem) => void;
+  isFavorite: (id: number) => boolean;
+};
+
+export const StoreContext = createContext<StoreCtx>({} as StoreCtx);
+export const useStore = () => useContext(StoreContext);
+
+// ─── Icons ───────────────────────────────────────────────────────────────────
 
 function IconStore({ color }: { color: string }) {
   return (
@@ -71,28 +108,18 @@ function IconCart({ color }: { color: string }) {
   );
 }
 
-function IconUser({ color }: { color: string }) {
-  return (
-    <Svg width={22} height={22} viewBox="0 0 24 24" fill="none">
-      <Circle cx={12} cy={8} r={4} stroke={color} strokeWidth={1.8} />
-      <Path
-        d="M4 20c0-4 3.6-7 8-7s8 3 8 7"
-        stroke={color}
-        strokeWidth={1.8}
-        strokeLinecap="round"
-      />
-    </Svg>
-  );
-}
+// ─── Tab Icon ─────────────────────────────────────────────────────────────────
 
 function TabIcon({
   focused,
   label,
   icon,
+  badge,
 }: {
   focused: boolean;
   label: string;
   icon: React.ReactNode;
+  badge?: number;
 }) {
   return (
     <View
@@ -100,10 +127,33 @@ function TabIcon({
         alignItems: "center",
         justifyContent: "center",
         gap: 2,
-        paddingTop: 24,
+        paddingTop: 32,
+        width: 64,
       }}
     >
-      {icon}
+      <View>
+        {icon}
+        {!!badge && badge > 0 && (
+          <View
+            style={{
+              position: "absolute",
+              top: -4,
+              right: -6,
+              backgroundColor: colors.brand.red,
+              borderRadius: 8,
+              minWidth: 16,
+              height: 16,
+              alignItems: "center",
+              justifyContent: "center",
+              paddingHorizontal: 3,
+            }}
+          >
+            <Text style={{ color: "#fff", fontSize: 9, fontWeight: "800" }}>
+              {badge > 99 ? "99+" : badge}
+            </Text>
+          </View>
+        )}
+      </View>
       <Text
         style={{
           fontSize: 8,
@@ -119,86 +169,132 @@ function TabIcon({
   );
 }
 
+// ─── Root Layout ──────────────────────────────────────────────────────────────
+
 export default function RootLayout() {
+  const [cartItems, setCartItems] = useState<CartItem[]>([]);
+  const [favorites, setFavorites] = useState<FavoriteItem[]>([]);
+
+  const addToCart = (item: Omit<CartItem, "qty">) => {
+    setCartItems((prev) => {
+      const exists = prev.find((c) => c.id === item.id);
+      if (exists)
+        return prev.map((c) =>
+          c.id === item.id ? { ...c, qty: c.qty + 1 } : c,
+        );
+      return [...prev, { ...item, qty: 1 }];
+    });
+  };
+
+  const updateQty = (id: number, delta: number) => {
+    setCartItems((prev) =>
+      prev
+        .map((item) =>
+          item.id === id ? { ...item, qty: item.qty + delta } : item,
+        )
+        .filter((item) => item.qty > 0),
+    );
+  };
+
+  const isInCart = (id: number) => cartItems.some((c) => c.id === id);
+  const cartCount = cartItems.reduce((acc, item) => acc + item.qty, 0);
+
+  const toggleFavorite = (item: FavoriteItem) => {
+    setFavorites((prev) =>
+      prev.some((f) => f.id === item.id)
+        ? prev.filter((f) => f.id !== item.id)
+        : [...prev, item],
+    );
+  };
+
+  const isFavorite = (id: number) => favorites.some((f) => f.id === id);
+
   return (
-    <Tabs
-      screenOptions={{
-        headerShown: false,
-        tabBarStyle: {
-          backgroundColor: colors.neutral.darkGray,
-          borderTopColor: colors.neutral.border,
-          borderTopWidth: 1,
-          height: 72,
-        },
-        tabBarActiveTintColor: colors.brand.red,
-        tabBarInactiveTintColor: colors.neutral.textMuted,
-        tabBarShowLabel: false,
+    <StoreContext.Provider
+      value={{
+        cartItems,
+        addToCart,
+        updateQty,
+        isInCart,
+        cartCount,
+        favorites,
+        toggleFavorite,
+        isFavorite,
       }}
     >
-      <Tabs.Screen
-        name="index"
-        options={{
-          tabBarIcon: ({ focused }) => (
-            <TabIcon
-              focused={focused}
-              label="Loja"
-              icon={
-                <IconStore
-                  color={focused ? colors.brand.red : colors.neutral.textMuted}
-                />
-              }
-            />
-          ),
+      <Tabs
+        screenOptions={{
+          headerShown: false,
+          tabBarStyle: {
+            backgroundColor: colors.neutral.darkGray,
+            borderTopColor: colors.neutral.border,
+            borderTopWidth: 1,
+            height: 72,
+          },
+          tabBarActiveTintColor: colors.brand.red,
+          tabBarInactiveTintColor: colors.neutral.textMuted,
+          tabBarShowLabel: false,
         }}
-      />
-      <Tabs.Screen
-        name="favorites"
-        options={{
-          tabBarIcon: ({ focused }) => (
-            <TabIcon
-              focused={focused}
-              label="Salvos"
-              icon={
-                <IconHeart
-                  color={focused ? colors.brand.red : colors.neutral.textMuted}
-                />
-              }
-            />
-          ),
-        }}
-      />
-      <Tabs.Screen
-        name="cart/index"
-        options={{
-          tabBarIcon: ({ focused }) => (
-            <TabIcon
-              focused={focused}
-              label="Carrinho"
-              icon={
-                <IconCart
-                  color={focused ? colors.brand.red : colors.neutral.textMuted}
-                />
-              }
-            />
-          ),
-        }}
-      />
-      <Tabs.Screen
-        name="profile"
-        options={{
-          tabBarIcon: ({ focused }) => (
-            <TabIcon
-              focused={focused}
-              label="Perfil"
-              icon={
-                <IconUser
-                  color={focused ? colors.brand.red : colors.neutral.textMuted}
-                />
-              }
-            />
-          ),
-        }}
-      />
-    </Tabs>
+      >
+        <Tabs.Screen
+          name="index"
+          options={{
+            tabBarIcon: ({ focused }) => (
+              <TabIcon
+                focused={focused}
+                label="Loja"
+                icon={
+                  <IconStore
+                    color={
+                      focused ? colors.brand.red : colors.neutral.textMuted
+                    }
+                  />
+                }
+              />
+            ),
+          }}
+        />
+        <Tabs.Screen
+          name="favorites"
+          options={{
+            tabBarIcon: ({ focused }) => (
+              <TabIcon
+                focused={focused}
+                label="Salvos"
+                icon={
+                  <IconHeart
+                    color={
+                      focused ? colors.brand.red : colors.neutral.textMuted
+                    }
+                  />
+                }
+                badge={favorites.length || undefined}
+              />
+            ),
+          }}
+        />
+        <Tabs.Screen
+          name="cart"
+          options={{
+            tabBarIcon: ({ focused }) => (
+              <TabIcon
+                focused={focused}
+                label="Carrinho"
+                icon={
+                  <IconCart
+                    color={
+                      focused ? colors.brand.red : colors.neutral.textMuted
+                    }
+                  />
+                }
+                badge={cartCount || undefined}
+              />
+            ),
+          }}
+        />
+        {/* Oculta a aba de perfil */}
+        <Tabs.Screen name="profile" options={{ href: null }} />
+      </Tabs>
+    </StoreContext.Provider>
   );
 }

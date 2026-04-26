@@ -1,4 +1,3 @@
-import { useState } from "react";
 import {
   FlatList,
   StatusBar,
@@ -8,41 +7,10 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { colors } from "../uti-theme";
-
-type FavoriteItem = {
-  id: number;
-  name: string;
-  price: string;
-  category: string;
-};
-
-const mockFavorites: FavoriteItem[] = [
-  {
-    id: 4,
-    name: "Capacete Modular Smart Touring",
-    price: "R$ 1.549,90",
-    category: "Capacetes",
-  },
-  {
-    id: 9,
-    name: "Comunicador Bluetooth MotoComm HC-05",
-    price: "R$ 349,90",
-    category: "Tecnologia",
-  },
-  {
-    id: 12,
-    name: "Pinlock Antiembaçante Universal",
-    price: "R$ 99,90",
-    category: "Acessórios",
-  },
-];
+import { useStore } from "./_layout";
 
 export default function FavoritesPage() {
-  const [favorites, setFavorites] = useState<FavoriteItem[]>(mockFavorites);
-
-  const remove = (id: number) => {
-    setFavorites((prev) => prev.filter((f) => f.id !== id));
-  };
+  const { favorites, toggleFavorite, addToCart, isInCart } = useStore();
 
   return (
     <SafeAreaView
@@ -180,8 +148,23 @@ export default function FavoritesPage() {
               {/* Ações */}
               <View style={{ gap: 8 }}>
                 <TouchableOpacity
+                  onPress={() =>
+                    addToCart({
+                      id: item.id,
+                      name: item.name,
+                      price: item.price,
+                      priceNum: parseFloat(
+                        item.price
+                          .replace("R$ ", "")
+                          .replace(".", "")
+                          .replace(",", "."),
+                      ),
+                    })
+                  }
                   style={{
-                    backgroundColor: colors.brand.red,
+                    backgroundColor: isInCart(item.id)
+                      ? colors.neutral.lightGray
+                      : colors.brand.red,
                     paddingHorizontal: 12,
                     paddingVertical: 7,
                     borderRadius: 8,
@@ -196,12 +179,12 @@ export default function FavoritesPage() {
                       fontWeight: "700",
                     }}
                   >
-                    + Carrinho
+                    {isInCart(item.id) ? "✓ No carrinho" : "+ Carrinho"}
                   </Text>
                 </TouchableOpacity>
 
                 <TouchableOpacity
-                  onPress={() => remove(item.id)}
+                  onPress={() => toggleFavorite(item)}
                   style={{
                     borderWidth: 1,
                     borderColor: colors.neutral.border,

@@ -1,3 +1,4 @@
+import { router } from "expo-router";
 import {
   FlatList,
   StatusBar,
@@ -7,6 +8,7 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { colors } from "../uti-theme";
+import { useStore } from "./_layout";
 
 const MENU_ITEMS = [
   { icon: "📦", label: "Meus Pedidos", sub: "Acompanhe seus pedidos" },
@@ -17,6 +19,13 @@ const MENU_ITEMS = [
 ];
 
 export default function ProfilePage() {
+  const { cartItems, favorites } = useStore();
+
+  const totalSpent = cartItems
+    .reduce((acc, item) => acc + item.priceNum * item.qty, 0)
+    .toFixed(2)
+    .replace(".", ",");
+
   return (
     <SafeAreaView
       style={{ flex: 1, backgroundColor: colors.neutral.black }}
@@ -27,7 +36,7 @@ export default function ProfilePage() {
         backgroundColor={colors.neutral.black}
       />
 
-      {/* Header */}
+      {/* Header com botão voltar */}
       <View
         style={{
           paddingHorizontal: 16,
@@ -35,148 +44,158 @@ export default function ProfilePage() {
           paddingBottom: 16,
           borderBottomWidth: 1,
           borderBottomColor: colors.neutral.border,
-        }}
-      >
-        <Text
-          style={{
-            color: colors.brand.red,
-            fontSize: 11,
-            fontWeight: "700",
-            letterSpacing: 2,
-            textTransform: "uppercase",
-          }}
-        >
-          👤 Minha Conta
-        </Text>
-        <Text
-          style={{
-            color: colors.neutral.white,
-            fontSize: 22,
-            fontWeight: "800",
-          }}
-        >
-          Perfil
-        </Text>
-      </View>
-
-      {/* Avatar */}
-      <View
-        style={{
+          flexDirection: "row",
           alignItems: "center",
-          paddingVertical: 28,
-          borderBottomWidth: 1,
-          borderBottomColor: colors.neutral.border,
+          gap: 12,
         }}
       >
-        <View
-          style={{
-            width: 80,
-            height: 80,
-            borderRadius: 40,
-            backgroundColor: colors.brand.redDark,
-            alignItems: "center",
-            justifyContent: "center",
-            marginBottom: 12,
-            borderWidth: 3,
-            borderColor: colors.brand.red,
-          }}
-        >
-          <Text style={{ fontSize: 36 }}>👤</Text>
-        </View>
-        <Text
-          style={{
-            color: colors.neutral.white,
-            fontSize: 18,
-            fontWeight: "700",
-            marginBottom: 4,
-          }}
-        >
-          Mototista da Silva
-        </Text>
-        <Text style={{ color: colors.neutral.textMuted, fontSize: 13 }}>
-          moto@email.com
-        </Text>
-
-        <TouchableOpacity
-          style={{
-            marginTop: 14,
-            borderWidth: 1,
-            borderColor: colors.brand.red,
-            paddingHorizontal: 20,
-            paddingVertical: 7,
-            borderRadius: 20,
-          }}
-          activeOpacity={0.75}
-        >
+        <TouchableOpacity onPress={() => router.back()} activeOpacity={0.75}>
+          <Text style={{ color: colors.brand.red, fontSize: 22 }}>‹</Text>
+        </TouchableOpacity>
+        <View>
           <Text
             style={{
               color: colors.brand.red,
-              fontSize: 13,
+              fontSize: 11,
               fontWeight: "700",
+              letterSpacing: 2,
+              textTransform: "uppercase",
             }}
           >
-            Editar Perfil
+            👤 Minha Conta
           </Text>
-        </TouchableOpacity>
-      </View>
-
-      {/* Stats */}
-      <View
-        style={{
-          flexDirection: "row",
-          padding: 16,
-          gap: 10,
-          borderBottomWidth: 1,
-          borderBottomColor: colors.neutral.border,
-        }}
-      >
-        {[
-          { value: "12", label: "Pedidos" },
-          { value: "3", label: "Favoritos" },
-          { value: "R$ 4.280", label: "Em compras" },
-        ].map((stat) => (
-          <View
-            key={stat.label}
+          <Text
             style={{
-              flex: 1,
-              backgroundColor: colors.neutral.medGray,
-              borderRadius: 10,
-              padding: 12,
-              alignItems: "center",
-              borderWidth: 1,
-              borderColor: colors.neutral.border,
+              color: colors.neutral.white,
+              fontSize: 22,
+              fontWeight: "800",
             }}
           >
-            <Text
-              style={{
-                color: colors.brand.redLight,
-                fontSize: 18,
-                fontWeight: "800",
-                marginBottom: 2,
-              }}
-            >
-              {stat.value}
-            </Text>
-            <Text
-              style={{
-                color: colors.neutral.textMuted,
-                fontSize: 11,
-                fontWeight: "600",
-                textTransform: "uppercase",
-                letterSpacing: 0.5,
-              }}
-            >
-              {stat.label}
-            </Text>
-          </View>
-        ))}
+            Perfil
+          </Text>
+        </View>
       </View>
 
-      {/* Menu */}
       <FlatList
         data={MENU_ITEMS}
         keyExtractor={(item) => item.label}
-        contentContainerStyle={{ padding: 16, gap: 8 }}
+        contentContainerStyle={{ paddingBottom: 24 }}
+        ListHeaderComponent={
+          <>
+            {/* Avatar */}
+            <View
+              style={{
+                alignItems: "center",
+                paddingVertical: 28,
+                borderBottomWidth: 1,
+                borderBottomColor: colors.neutral.border,
+              }}
+            >
+              <View
+                style={{
+                  width: 80,
+                  height: 80,
+                  borderRadius: 40,
+                  backgroundColor: colors.brand.redDark,
+                  alignItems: "center",
+                  justifyContent: "center",
+                  marginBottom: 12,
+                  borderWidth: 3,
+                  borderColor: colors.brand.red,
+                }}
+              >
+                <Text style={{ fontSize: 36 }}>👤</Text>
+              </View>
+              <Text
+                style={{
+                  color: colors.neutral.white,
+                  fontSize: 18,
+                  fontWeight: "700",
+                  marginBottom: 4,
+                }}
+              >
+                Mototista da Silva
+              </Text>
+              <Text style={{ color: colors.neutral.textMuted, fontSize: 13 }}>
+                moto@email.com
+              </Text>
+              <TouchableOpacity
+                style={{
+                  marginTop: 14,
+                  borderWidth: 1,
+                  borderColor: colors.brand.red,
+                  paddingHorizontal: 20,
+                  paddingVertical: 7,
+                  borderRadius: 20,
+                }}
+                activeOpacity={0.75}
+              >
+                <Text
+                  style={{
+                    color: colors.brand.red,
+                    fontSize: 13,
+                    fontWeight: "700",
+                  }}
+                >
+                  Editar Perfil
+                </Text>
+              </TouchableOpacity>
+            </View>
+
+            {/* Stats dinâmicos */}
+            <View
+              style={{
+                flexDirection: "row",
+                padding: 16,
+                gap: 10,
+                borderBottomWidth: 1,
+                borderBottomColor: colors.neutral.border,
+              }}
+            >
+              {[
+                { value: cartItems.length.toString(), label: "No carrinho" },
+                { value: favorites.length.toString(), label: "Favoritos" },
+                { value: `R$ ${totalSpent}`, label: "Em compras" },
+              ].map((stat) => (
+                <View
+                  key={stat.label}
+                  style={{
+                    flex: 1,
+                    backgroundColor: colors.neutral.medGray,
+                    borderRadius: 10,
+                    padding: 12,
+                    alignItems: "center",
+                    borderWidth: 1,
+                    borderColor: colors.neutral.border,
+                  }}
+                >
+                  <Text
+                    style={{
+                      color: colors.brand.redLight,
+                      fontSize: 16,
+                      fontWeight: "800",
+                      marginBottom: 2,
+                    }}
+                  >
+                    {stat.value}
+                  </Text>
+                  <Text
+                    style={{
+                      color: colors.neutral.textMuted,
+                      fontSize: 10,
+                      fontWeight: "600",
+                      textTransform: "uppercase",
+                      letterSpacing: 0.5,
+                      textAlign: "center",
+                    }}
+                  >
+                    {stat.label}
+                  </Text>
+                </View>
+              ))}
+            </View>
+          </>
+        }
         renderItem={({ item }) => (
           <TouchableOpacity
             style={{
@@ -188,6 +207,8 @@ export default function ProfilePage() {
               gap: 14,
               borderWidth: 1,
               borderColor: colors.neutral.border,
+              marginHorizontal: 16,
+              marginTop: 8,
             }}
             activeOpacity={0.75}
           >
@@ -203,12 +224,7 @@ export default function ProfilePage() {
               >
                 {item.label}
               </Text>
-              <Text
-                style={{
-                  color: colors.neutral.textMuted,
-                  fontSize: 12,
-                }}
-              >
+              <Text style={{ color: colors.neutral.textMuted, fontSize: 12 }}>
                 {item.sub}
               </Text>
             </View>

@@ -1,3 +1,4 @@
+import { router } from "expo-router";
 import { useState } from "react";
 import {
   FlatList,
@@ -9,11 +10,13 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { colors } from "../uti-theme";
+import { useStore } from "./_layout";
 
 type Product = {
   id: number;
   name: string;
   price: string;
+  priceNum: number;
   description: string;
   quantity: number;
   category: string;
@@ -24,6 +27,7 @@ const initialProducts: Product[] = [
     id: 1,
     name: "Capacete Fechado Rino RX-7",
     price: "R$ 899,90",
+    priceNum: 899.9,
     description:
       "Capacete aerodinâmico com ventilação ajustável, forro antibacteriano e viseira anti-risco. Certificação INMETRO.",
     quantity: 12,
@@ -33,6 +37,7 @@ const initialProducts: Product[] = [
     id: 2,
     name: "Capacete Aberto Urban Pro",
     price: "R$ 459,90",
+    priceNum: 459.9,
     description:
       "Ideal para uso urbano, com viseira solar interna, peso leve e acabamento fosco.",
     quantity: 25,
@@ -42,6 +47,7 @@ const initialProducts: Product[] = [
     id: 3,
     name: "Capacete Off-Road Enduro X",
     price: "R$ 1.299,90",
+    priceNum: 1299.9,
     description:
       "Capacete off-road com queixeira alongada, boa ventilação e preparado para óculos de proteção.",
     quantity: 8,
@@ -51,6 +57,7 @@ const initialProducts: Product[] = [
     id: 4,
     name: "Capacete Modular Smart Touring",
     price: "R$ 1.549,90",
+    priceNum: 1549.9,
     description:
       "Capacete com queixeira articulada, viseira dupla, preparado para intercomunicador.",
     quantity: 5,
@@ -60,6 +67,7 @@ const initialProducts: Product[] = [
     id: 5,
     name: "Viseira Antifumo Colorida",
     price: "R$ 89,90",
+    priceNum: 89.9,
     description:
       "Viseira escurecida para capacetes modelo RX-7 e similares, proteção UV400, fácil troca.",
     quantity: 40,
@@ -69,6 +77,7 @@ const initialProducts: Product[] = [
     id: 6,
     name: "Forro Interno Antialérgico",
     price: "R$ 49,90",
+    priceNum: 49.9,
     description:
       "Forro substituível para capacetes abertos, lavável e respirável, tamanhos P a GG.",
     quantity: 30,
@@ -78,6 +87,7 @@ const initialProducts: Product[] = [
     id: 7,
     name: "Kit de Ventilação Traseira",
     price: "R$ 29,90",
+    priceNum: 29.9,
     description:
       "Conjunto de entradas e saídas de ar para reposição em capacetes esportivos.",
     quantity: 18,
@@ -87,6 +97,7 @@ const initialProducts: Product[] = [
     id: 8,
     name: "Balaclava Térmica Premium",
     price: "R$ 34,90",
+    priceNum: 34.9,
     description:
       "Balaclava em poliamida elástica, costura plana, absorve suor e protege contra frio.",
     quantity: 50,
@@ -96,6 +107,7 @@ const initialProducts: Product[] = [
     id: 9,
     name: "Comunicador Bluetooth MotoComm HC-05",
     price: "R$ 349,90",
+    priceNum: 349.9,
     description:
       "Intercomunicador para até 2 pilotos, alcance de 500m, emparelhamento via smartphone.",
     quantity: 7,
@@ -105,6 +117,7 @@ const initialProducts: Product[] = [
     id: 10,
     name: "Luvas Esportivas Couro Perfurado",
     price: "R$ 149,90",
+    priceNum: 149.9,
     description:
       "Luvas com reforço na palma, protetor de metacarpo e fecho de velcro.",
     quantity: 22,
@@ -114,6 +127,7 @@ const initialProducts: Product[] = [
     id: 11,
     name: "Protetor de Queixo",
     price: "R$ 59,90",
+    priceNum: 59.9,
     description:
       "Acessório removível que reduz a entrada de vento e sujeira pela queixeira.",
     quantity: 15,
@@ -123,6 +137,7 @@ const initialProducts: Product[] = [
     id: 12,
     name: "Pinlock Antiembaçante Universal",
     price: "R$ 99,90",
+    priceNum: 99.9,
     description:
       "Lente interna que evita embaçamento da viseira em dias chuvosos ou frios.",
     quantity: 28,
@@ -132,6 +147,7 @@ const initialProducts: Product[] = [
     id: 13,
     name: "Adesivo Refletivo para Capacete",
     price: "R$ 19,90",
+    priceNum: 19.9,
     description:
       "Kit com 8 tiras refletivas, aumenta a visibilidade noturna, fácil aplicação.",
     quantity: 60,
@@ -141,6 +157,7 @@ const initialProducts: Product[] = [
     id: 14,
     name: "Suporte para Câmera de Ação",
     price: "R$ 44,90",
+    priceNum: 44.9,
     description:
       "Base adesiva curva com trava de segurança para fixar GoPro ou similar.",
     quantity: 20,
@@ -150,6 +167,7 @@ const initialProducts: Product[] = [
     id: 15,
     name: "Fecho Micrométrico de Reposição",
     price: "R$ 24,90",
+    priceNum: 24.9,
     description:
       "Mecanismo de ajuste rápido para jugular, compatível com marcas genéricas e LS2.",
     quantity: 35,
@@ -173,12 +191,11 @@ const categoryEmoji: Record<string, string> = {
 };
 
 export default function HomePage() {
-  const [products] = useState<Product[]>(initialProducts);
+  const { addToCart, isInCart, toggleFavorite, isFavorite } = useStore();
   const [search, setSearch] = useState("");
   const [activeCategory, setActiveCategory] = useState("Todos");
-  const [cart, setCart] = useState<number[]>([]);
 
-  const filtered = products.filter((p) => {
+  const filtered = initialProducts.filter((p) => {
     const matchesSearch =
       p.name.toLowerCase().includes(search.toLowerCase()) ||
       p.description.toLowerCase().includes(search.toLowerCase());
@@ -186,12 +203,6 @@ export default function HomePage() {
       activeCategory === "Todos" || p.category === activeCategory;
     return matchesSearch && matchesCategory;
   });
-
-  const addToCart = (id: number) => {
-    setCart((prev) => [...prev, id]);
-  };
-
-  const isInCart = (id: number) => cart.includes(id);
 
   const ProductCard = ({ item }: { item: Product }) => (
     <View
@@ -204,7 +215,7 @@ export default function HomePage() {
         borderColor: colors.neutral.border,
       }}
     >
-      {/* Faixa vermelha de categoria */}
+      {/* Faixa de categoria */}
       <View
         style={{
           backgroundColor: colors.brand.red,
@@ -280,32 +291,73 @@ export default function HomePage() {
             {item.price}
           </Text>
 
-          <TouchableOpacity
-            onPress={() => addToCart(item.id)}
-            style={{
-              backgroundColor: isInCart(item.id)
-                ? colors.neutral.lightGray
-                : colors.brand.red,
-              paddingHorizontal: 16,
-              paddingVertical: 8,
-              borderRadius: 8,
-              flexDirection: "row",
-              alignItems: "center",
-              gap: 6,
-            }}
-            activeOpacity={0.75}
-          >
-            <Text
+          <View style={{ flexDirection: "row", gap: 8, alignItems: "center" }}>
+            {/* Favoritar */}
+            <TouchableOpacity
+              onPress={() =>
+                toggleFavorite({
+                  id: item.id,
+                  name: item.name,
+                  price: item.price,
+                  category: item.category,
+                })
+              }
               style={{
-                color: colors.neutral.white,
-                fontSize: 12,
-                fontWeight: "700",
-                letterSpacing: 0.5,
+                width: 36,
+                height: 36,
+                borderRadius: 8,
+                borderWidth: 1,
+                borderColor: isFavorite(item.id)
+                  ? colors.brand.red
+                  : colors.neutral.border,
+                backgroundColor: isFavorite(item.id)
+                  ? colors.brand.redDark
+                  : "transparent",
+                alignItems: "center",
+                justifyContent: "center",
               }}
+              activeOpacity={0.75}
             >
-              {isInCart(item.id) ? "✓ Adicionado" : "+ Carrinho"}
-            </Text>
-          </TouchableOpacity>
+              <Text style={{ fontSize: 16 }}>
+                {isFavorite(item.id) ? "♥" : "♡"}
+              </Text>
+            </TouchableOpacity>
+
+            {/* Carrinho */}
+            <TouchableOpacity
+              onPress={() =>
+                addToCart({
+                  id: item.id,
+                  name: item.name,
+                  price: item.price,
+                  priceNum: item.priceNum,
+                })
+              }
+              style={{
+                backgroundColor: isInCart(item.id)
+                  ? colors.neutral.lightGray
+                  : colors.brand.red,
+                paddingHorizontal: 14,
+                paddingVertical: 8,
+                borderRadius: 8,
+                flexDirection: "row",
+                alignItems: "center",
+                gap: 6,
+              }}
+              activeOpacity={0.75}
+            >
+              <Text
+                style={{
+                  color: colors.neutral.white,
+                  fontSize: 12,
+                  fontWeight: "700",
+                  letterSpacing: 0.5,
+                }}
+              >
+                {isInCart(item.id) ? "✓ Adicionado" : "+ Carrinho"}
+              </Text>
+            </TouchableOpacity>
+          </View>
         </View>
       </View>
     </View>
@@ -362,18 +414,24 @@ export default function HomePage() {
               Catálogo
             </Text>
           </View>
-          <View
+
+          {/* Avatar → Perfil */}
+          <TouchableOpacity
+            onPress={() => router.push("/profile")}
             style={{
-              backgroundColor: colors.brand.red,
-              width: 36,
-              height: 36,
-              borderRadius: 18,
+              width: 40,
+              height: 40,
+              borderRadius: 20,
+              backgroundColor: colors.brand.redDark,
+              borderWidth: 2,
+              borderColor: colors.brand.red,
               alignItems: "center",
               justifyContent: "center",
             }}
+            activeOpacity={0.75}
           >
-            <Text style={{ fontSize: 16 }}>🪖</Text>
-          </View>
+            <Text style={{ fontSize: 20 }}>👤</Text>
+          </TouchableOpacity>
         </View>
 
         {/* Search */}
@@ -397,16 +455,12 @@ export default function HomePage() {
             onChangeText={setSearch}
             placeholder="Buscar produtos..."
             placeholderTextColor={colors.neutral.textMuted}
-            style={{
-              flex: 1,
-              color: colors.neutral.white,
-              fontSize: 14,
-            }}
+            style={{ flex: 1, color: colors.neutral.white, fontSize: 14 }}
           />
         </View>
       </View>
 
-      {/* Categories */}
+      {/* Categorias */}
       <FlatList
         horizontal
         data={CATEGORIES}
@@ -417,8 +471,9 @@ export default function HomePage() {
           paddingVertical: 12,
           gap: 8,
           height: 56,
-          marginBottom: 8,
+          marginBottom: 16,
         }}
+        style={{ flexGrow: 0 }}
         renderItem={({ item: cat }) => (
           <TouchableOpacity
             onPress={() => setActiveCategory(cat)}
@@ -454,26 +509,16 @@ export default function HomePage() {
         )}
       />
 
-      {/* Products */}
+      {/* Produtos */}
       <FlatList
         data={filtered}
         keyExtractor={(item) => item.id.toString()}
         contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 20 }}
         renderItem={({ item }) => <ProductCard item={item} />}
         ListEmptyComponent={
-          <View
-            style={{
-              alignItems: "center",
-              paddingVertical: 60,
-            }}
-          >
+          <View style={{ alignItems: "center", paddingVertical: 60 }}>
             <Text style={{ fontSize: 40, marginBottom: 12 }}>🔍</Text>
-            <Text
-              style={{
-                color: colors.neutral.textMuted,
-                fontSize: 15,
-              }}
-            >
+            <Text style={{ color: colors.neutral.textMuted, fontSize: 15 }}>
               Nenhum produto encontrado
             </Text>
           </View>

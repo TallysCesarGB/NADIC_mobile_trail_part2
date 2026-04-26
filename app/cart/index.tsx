@@ -1,4 +1,3 @@
-import { useState } from "react";
 import {
   FlatList,
   StatusBar,
@@ -8,53 +7,15 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { colors } from "../../uti-theme";
-
-type CartItem = {
-  id: number;
-  name: string;
-  price: string;
-  priceNum: number;
-  qty: number;
-};
-
-const mockCartItems: CartItem[] = [
-  {
-    id: 1,
-    name: "Capacete Fechado Rino RX-7",
-    price: "R$ 899,90",
-    priceNum: 899.9,
-    qty: 1,
-  },
-  {
-    id: 5,
-    name: "Viseira Antifumo Colorida",
-    price: "R$ 89,90",
-    priceNum: 89.9,
-    qty: 2,
-  },
-  {
-    id: 8,
-    name: "Balaclava Térmica Premium",
-    price: "R$ 34,90",
-    priceNum: 34.9,
-    qty: 1,
-  },
-];
+import { useStore } from "../_layout";
 
 export default function CartPage() {
-  const [items, setItems] = useState<CartItem[]>(mockCartItems);
+  const { cartItems, updateQty } = useStore();
 
-  const updateQty = (id: number, delta: number) => {
-    setItems((prev) =>
-      prev
-        .map((item) =>
-          item.id === id ? { ...item, qty: item.qty + delta } : item,
-        )
-        .filter((item) => item.qty > 0),
-    );
-  };
-
-  const total = items.reduce((acc, item) => acc + item.priceNum * item.qty, 0);
+  const total = cartItems.reduce(
+    (acc, item) => acc + item.priceNum * item.qty,
+    0,
+  );
 
   return (
     <SafeAreaView
@@ -94,11 +55,11 @@ export default function CartPage() {
             fontWeight: "800",
           }}
         >
-          {items.length} {items.length === 1 ? "item" : "itens"}
+          {cartItems.length} {cartItems.length === 1 ? "item" : "itens"}
         </Text>
       </View>
 
-      {items.length === 0 ? (
+      {cartItems.length === 0 ? (
         <View
           style={{
             flex: 1,
@@ -117,19 +78,14 @@ export default function CartPage() {
           >
             Carrinho vazio
           </Text>
-          <Text
-            style={{
-              color: colors.neutral.textMuted,
-              fontSize: 13,
-            }}
-          >
+          <Text style={{ color: colors.neutral.textMuted, fontSize: 13 }}>
             Adicione produtos na aba Loja
           </Text>
         </View>
       ) : (
         <>
           <FlatList
-            data={items}
+            data={cartItems}
             keyExtractor={(item) => item.id.toString()}
             contentContainerStyle={{ padding: 16, gap: 12 }}
             renderItem={({ item }) => (
@@ -254,7 +210,7 @@ export default function CartPage() {
             )}
           />
 
-          {/* Rodapé com total */}
+          {/* Rodapé */}
           <View
             style={{
               padding: 16,
