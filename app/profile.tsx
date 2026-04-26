@@ -1,4 +1,10 @@
-import { StatusBar, Text, TouchableOpacity, View } from "react-native";
+import {
+  FlatList,
+  StatusBar,
+  Text,
+  TouchableOpacity,
+  View,
+} from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { colors } from "../uti-theme";
 
@@ -167,10 +173,12 @@ export default function ProfilePage() {
       </View>
 
       {/* Menu */}
-      <View style={{ padding: 16, gap: 8 }}>
-        {MENU_ITEMS.map((item) => (
+      <FlatList
+        data={MENU_ITEMS}
+        keyExtractor={(item) => item.label}
+        contentContainerStyle={{ padding: 16, gap: 8 }}
+        renderItem={({ item }) => (
           <TouchableOpacity
-            key={item.label}
             style={{
               backgroundColor: colors.neutral.medGray,
               borderRadius: 12,
@@ -208,8 +216,8 @@ export default function ProfilePage() {
               ›
             </Text>
           </TouchableOpacity>
-        ))}
-      </View>
+        )}
+      />
     </SafeAreaView>
   );
 }

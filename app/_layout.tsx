@@ -1,6 +1,89 @@
 import { Tabs } from "expo-router";
 import { Text, View } from "react-native";
+import Svg, { Circle, Path } from "react-native-svg";
 import { colors } from "../uti-theme";
+
+function IconStore({ color }: { color: string }) {
+  return (
+    <Svg width={22} height={22} viewBox="0 0 24 24" fill="none">
+      <Path
+        d="M3 9l1.5-6h15L21 9"
+        stroke={color}
+        strokeWidth={1.8}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <Path
+        d="M3 9h18v11a1 1 0 01-1 1H4a1 1 0 01-1-1V9z"
+        stroke={color}
+        strokeWidth={1.8}
+        strokeLinejoin="round"
+      />
+      <Path
+        d="M9 21V12h6v9"
+        stroke={color}
+        strokeWidth={1.8}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </Svg>
+  );
+}
+
+function IconHeart({ color }: { color: string }) {
+  return (
+    <Svg width={22} height={22} viewBox="0 0 24 24" fill="none">
+      <Path
+        d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"
+        stroke={color}
+        strokeWidth={1.8}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </Svg>
+  );
+}
+
+function IconCart({ color }: { color: string }) {
+  return (
+    <Svg width={22} height={22} viewBox="0 0 24 24" fill="none">
+      <Path
+        d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"
+        stroke={color}
+        strokeWidth={1.8}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <Path
+        d="M3 6h18"
+        stroke={color}
+        strokeWidth={1.8}
+        strokeLinecap="round"
+      />
+      <Path
+        d="M16 10a4 4 0 01-8 0"
+        stroke={color}
+        strokeWidth={1.8}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </Svg>
+  );
+}
+
+function IconUser({ color }: { color: string }) {
+  return (
+    <Svg width={22} height={22} viewBox="0 0 24 24" fill="none">
+      <Circle cx={12} cy={8} r={4} stroke={color} strokeWidth={1.8} />
+      <Path
+        d="M4 20c0-4 3.6-7 8-7s8 3 8 7"
+        stroke={color}
+        strokeWidth={1.8}
+        strokeLinecap="round"
+      />
+    </Svg>
+  );
+}
 
 function TabIcon({
   focused,
@@ -9,7 +92,7 @@ function TabIcon({
 }: {
   focused: boolean;
   label: string;
-  icon: string;
+  icon: React.ReactNode;
 }) {
   return (
     <View
@@ -17,16 +100,16 @@ function TabIcon({
         alignItems: "center",
         justifyContent: "center",
         gap: 2,
-        paddingTop: 16,
+        paddingTop: 24,
       }}
     >
-      <Text style={{ fontSize: 16 }}>{icon}</Text>
+      {icon}
       <Text
         style={{
           fontSize: 8,
           fontWeight: focused ? "700" : "400",
           color: focused ? colors.brand.red : colors.neutral.textMuted,
-          letterSpacing: 0.2,
+          letterSpacing: 0.5,
           textTransform: "uppercase",
         }}
       >
@@ -56,7 +139,15 @@ export default function RootLayout() {
         name="index"
         options={{
           tabBarIcon: ({ focused }) => (
-            <TabIcon focused={focused} label="Loja" icon="🪖" />
+            <TabIcon
+              focused={focused}
+              label="Loja"
+              icon={
+                <IconStore
+                  color={focused ? colors.brand.red : colors.neutral.textMuted}
+                />
+              }
+            />
           ),
         }}
       />
@@ -64,7 +155,15 @@ export default function RootLayout() {
         name="favorites"
         options={{
           tabBarIcon: ({ focused }) => (
-            <TabIcon focused={focused} label="Salvos" icon="♡" />
+            <TabIcon
+              focused={focused}
+              label="Salvos"
+              icon={
+                <IconHeart
+                  color={focused ? colors.brand.red : colors.neutral.textMuted}
+                />
+              }
+            />
           ),
         }}
       />
@@ -72,7 +171,15 @@ export default function RootLayout() {
         name="cart/index"
         options={{
           tabBarIcon: ({ focused }) => (
-            <TabIcon focused={focused} label="Carrinho" icon="🛒" />
+            <TabIcon
+              focused={focused}
+              label="Carrinho"
+              icon={
+                <IconCart
+                  color={focused ? colors.brand.red : colors.neutral.textMuted}
+                />
+              }
+            />
           ),
         }}
       />
@@ -80,7 +187,15 @@ export default function RootLayout() {
         name="profile"
         options={{
           tabBarIcon: ({ focused }) => (
-            <TabIcon focused={focused} label="Perfil" icon="👤" />
+            <TabIcon
+              focused={focused}
+              label="Perfil"
+              icon={
+                <IconUser
+                  color={focused ? colors.brand.red : colors.neutral.textMuted}
+                />
+              }
+            />
           ),
         }}
       />
