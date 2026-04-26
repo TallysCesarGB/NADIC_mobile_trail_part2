@@ -257,7 +257,7 @@ export default function CartPage() {
           {/* Rodapé com total */}
           <View
             style={{
-              padding: 2000,
+              padding: 16,
               borderTopWidth: 1,
               borderTopColor: colors.neutral.border,
               backgroundColor: colors.neutral.darkGray,
