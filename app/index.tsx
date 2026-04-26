@@ -416,6 +416,8 @@ export default function HomePage() {
           paddingHorizontal: 16,
           paddingVertical: 12,
           gap: 8,
+          height: 56,
+          marginBottom: 8,
         }}
         renderItem={({ item: cat }) => (
           <TouchableOpacity

@@ -16,17 +16,17 @@ function TabIcon({
       style={{
         alignItems: "center",
         justifyContent: "center",
-        gap: 3,
-        paddingTop: 4,
+        gap: 2,
+        paddingTop: 16,
       }}
     >
-      <Text style={{ fontSize: 20 }}>{icon}</Text>
+      <Text style={{ fontSize: 16 }}>{icon}</Text>
       <Text
         style={{
-          fontSize: 10,
+          fontSize: 8,
           fontWeight: focused ? "700" : "400",
           color: focused ? colors.brand.red : colors.neutral.textMuted,
-          letterSpacing: 0.5,
+          letterSpacing: 0.2,
           textTransform: "uppercase",
         }}
       >
@@ -45,8 +45,7 @@ export default function RootLayout() {
           backgroundColor: colors.neutral.darkGray,
           borderTopColor: colors.neutral.border,
           borderTopWidth: 1,
-          height: 70,
-          paddingBottom: 8,
+          height: 72,
         },
         tabBarActiveTintColor: colors.brand.red,
         tabBarInactiveTintColor: colors.neutral.textMuted,
